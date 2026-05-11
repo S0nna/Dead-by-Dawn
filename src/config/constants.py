@@ -1,0 +1,61 @@
+"""
+Configuration constants for the DBD League Bot.
+"""
+
+# NOTE: Sensitive values (tokens/secrets) must come from environment variables.
+import os
+
+# Discord Role and Channel IDs
+COMMISIONNER_ROLE_ID = 1324552697206018098
+INFO_CHANNEL_ID = 1366478329112428664
+PARENT_THREAD_ID = 1445302974544089159
+ROSTER_THREAD_ID = 1383170361591468092
+LEAGUEINFO_THREAD_ID = 1383170523147800691
+STREAMING_THREAD_ID = 1383170665934491851
+ANNOUNCE_CHANNEL_ID = 1259620793239994459
+SPORTSMANSHIP_THREAD_ID = 1383170206754406550
+PENALTIES_THREAD_ID = 1383169765497110759
+ANNOUNCE_TEST_CHANNEL_ID = 1341136670413819905
+MATCH_SETUP_THREAD_ID = 1383169479865012344
+SCORING_THREAD_ID = 1383169203237818529
+PING_INFO_CHANNEL_ID = 1383182939461910649
+KILLER_LIST_CHANNEL_ID = 1386851528899301488
+
+# Twitch Configuration
+TWITCH_CLIENT_ID = os.getenv("TWITCH_CLIENT_ID", "")
+TWITCH_CLIENT_SECRET = os.getenv("TWITCH_CLIENT_SECRET", "")
+DISCORD_NOTIFICATION_CHANNEL_ID = 1327732829957656669
+PARTNERED_NOTIFICATION_CHANNEL_ID = 1483148235336974428
+
+# File Paths
+CHANNELS_FILE = "channels.txt"
+MESSAGE_IDS_FILE = "message_ids.json"
+INFO_COMMANDS_FILE = "info_commands.json"
+BACKGROUND_IMAGE_PATH = "background.png"
+FONT_PATH = "font.otf"
+KILLER_IMAGE_PATH = "killer.png"
+SURVIVOR_IMAGE_PATH = "survivor.png"
+
+# Default Message IDs (fallback if JSON file doesn't exist)
+DEFAULT_MESSAGE_IDS = {
+    "roster": ROSTER_THREAD_ID,
+    "leagueinfo": LEAGUEINFO_THREAD_ID,
+    "streaming": STREAMING_THREAD_ID,
+    "playerconduct": SPORTSMANSHIP_THREAD_ID,
+    "penalities": PENALTIES_THREAD_ID,
+    "setup": MATCH_SETUP_THREAD_ID,
+    "scoring": SCORING_THREAD_ID,
+    "pinginfo": PING_INFO_CHANNEL_ID,
+}
+
+# Default markdown content for info slash commands
+DEFAULT_INFO_COMMANDS = {
+    "roster": "",
+    "leagueinfo": "",
+    "streaming": "",
+    "playerconduct": "",
+    "penalities": "",
+    "setup": "",
+    "scoring": "",
+    "pinginfo": "",
+}

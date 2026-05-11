@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+
+{% block title %}Killers - DBD League Bot Manager{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-skull me-2"></i>
+            Killer Data Management
+        </h1>
+        <p class="text-muted">Edit killer lists, star ratings, maps, and tournament configurations.</p>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<ul class="nav nav-tabs mb-4" id="killerTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="star-tab" data-bs-toggle="tab" data-bs-target="#star" type="button" role="tab">Star Ratings</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="worst-tab" data-bs-toggle="tab" data-bs-target="#worst" type="button" role="tab">Worst of the Worst</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tournament-tab" data-bs-toggle="tab" data-bs-target="#tournament" type="button" role="tab">Tournaments</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="maps-tab" data-bs-toggle="tab" data-bs-target="#maps" type="button" role="tab">Tournament Maps</button>
+    </li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content" id="killerTabsContent">
+    <!-- Star Ratings Tab -->
+    <div class="tab-pane fade show active" id="star" role="tabpanel">
+        <div class="row">
+            {% for star in range(5, 0, -1) %}
+            <div class="col-lg-4 mb-4">
+                <div class="card">
+                    <div class="card-header bg-warning">
+                        <h5>
+                            {% for i in range(star) %}⭐{% endfor %}
+                            {{ star }}-Star ({{ killers_by_star.get(star, [])|length }})
+                        </h5>
+                    </div>
+                    <div class="card-body" id="star-{{ star }}-list">
+                        {% for killer in killers_by_star.get(star, []) %}
+                        <div class="killer-item mb-2" data-killer="{{ killer.name }}" data-star="{{ star }}">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <strong>{{ killer.name }}</strong>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="btn btn-outline-primary" title="Edit maps" onclick="editKillerMaps('{{ killer.name }}', {{ star }})">
+                                        <i class="fas fa-map"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-info" title="Move to different star" onclick="moveKillerToStar('{{ killer.name }}', {{ star }})">
+                                        <i class="fas fa-exchange-alt"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger" title="Remove" onclick="removeKillerFromStar('{{ killer.name }}', {{ star }})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted d-block">{{ killer.maps|join(', ') }}</small>
+                        </div>
+                        {% endfor %}
+                        <button type="button" class="btn btn-sm btn-success w-100 mt-2" onclick="addKillerToStar({{ star }})">
+                            <i class="fas fa-plus"></i> Add Killer
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Worst of the Worst Tab -->
+    <div class="tab-pane fade" id="worst" role="tabpanel">
+        <div class="card">
+            <div class="card-header bg-danger">
+                <h5>Worst of the Worst Killers ({{ worst_of_the_worst|length }})</h5>
+                <small class="text-light">Most challenging killer-map combinations</small>
+            </div>
+            <div class="card-body">
+                <div class="row" id="worst-killers-list">
+                    {% for killer in worst_of_the_worst %}
+                    <div class="col-md-6 mb-3" data-killer="{{ killer.name }}">
+                        <div class="killer-item h-100">
+                            <div class="d-flex justify-content-between align-items-start mb-1">
+                                <strong>{{ killer.name }}</strong>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="btn btn-outline-primary" onclick="editWorstMaps('{{ killer.name }}')">
+                                        <i class="fas fa-map"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger" onclick="removeFromWorst('{{ killer.name }}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ killer.maps|join(', ') }}</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-success w-100 mt-3" onclick="addToWorst()">
+                    <i class="fas fa-plus"></i> Add Killer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tournament Tab -->
+    <div class="tab-pane fade" id="tournament" role="tabpanel">
+        <div class="row">
+            {% for tournament_type, label in [('quarter_finals', 'Quarter Finals'), ('semi_finals', 'Semi Finals'), ('finals', 'Finals')] %}
+            <div class="col-lg-4 mb-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>{{ label }}</h5>
+                    </div>
+                    <div class="card-body" id="{{ tournament_type }}-list">
+                        {% set killers_list = {'quarter_finals': quarter_finals, 'semi_finals': semi_finals, 'finals': finals} %}
+                        {% for killer in killers_list[tournament_type] %}
+                        <div class="killer-item mb-2" data-killer="{{ killer }}" data-tournament="{{ tournament_type }}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>{{ killer }}</span>
+                                <button type="button" class="btn btn-sm btn-outline-danger" onclick="removeFromTournament('{{ killer }}', '{{ tournament_type }}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                        <button type="button" class="btn btn-sm btn-success w-100 mt-2" onclick="addToTournament('{{ tournament_type }}')">
+                            <i class="fas fa-plus"></i> Add Killer
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Tournament Maps Tab -->
+    <div class="tab-pane fade" id="maps" role="tabpanel">
+        <div class="card">
+            <div class="card-header">
+                <h5>Tournament Killer Map Assignments</h5>
+                <div class="input-group input-group-sm mt-2">
+                    <input type="text" class="form-control" id="mapFilterInput" placeholder="Filter killers..." onkeyup="filterMaps()">
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row" id="tournament-maps-list">
+                    {% for killer, maps in tournament_maps.items()|sort %}
+                    <div class="col-md-6 mb-3 map-item" data-killer="{{ killer }}">
+                        <div class="card killer-item">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <strong>{{ killer }}</strong>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="editTournamentMaps('{{ killer }}')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                                <small class="text-muted">{{ maps|join(', ') }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Edit Data</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveModalChanges()" id="saveBtn">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const modal = new bootstrap.Modal(document.getElementById('editModal'));
+
+// ===== Star Rating Management =====
+function addKillerToStar(star) {
+    showEditModal('Add Killer to ★' + star, `
+        <div class="mb-3">
+            <label for="killerName" class="form-label">Killer Name</label>
+            <input type="text" class="form-control" id="killerName" placeholder="e.g., Blight">
+        </div>
+        <div class="mb-3">
+            <label for="killerMaps" class="form-label">Maps (comma-separated)</label>
+            <textarea class="form-control" id="killerMaps" rows="2" placeholder="Map 1, Map 2"></textarea>
+        </div>
+    `, function() {
+        const name = document.getElementById('killerName').value.trim();
+        const maps = document.getElementById('killerMaps').value.split(/[,\n]/).map(m => m.trim()).filter(m => m);
+        
+        if (!name) {
+            alert('Please enter a killer name');
+            return;
+        }
+        
+        fetch(`/api/killers/star/${star}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'add', name, maps})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(e => alert('Error: ' + e));
+    });
+}
+
+function removeKillerFromStar(killer, star) {
+    if (!confirm(`Remove ${killer} from ★${star}?`)) return;
+    
+    fetch(`/api/killers/star/${star}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action: 'remove', name: killer})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) location.reload();
+        else alert('Error: ' + data.error);
+    });
+}
+
+function moveKillerToStar(killer, fromStar) {
+    showEditModal(`Move ${killer} to Different Star Rating`, `
+        <div class="mb-3">
+            <label for="newStar" class="form-label">Choose Target Star Rating</label>
+            <select class="form-control" id="newStar">
+                <option value="">-- Select --</option>
+                <option value="1">★ 1-Star</option>
+                <option value="2">★ 2-Star</option>
+                <option value="3">★ 3-Star</option>
+                <option value="4">★ 4-Star</option>
+                <option value="5">★ 5-Star</option>
+            </select>
+        </div>
+    `, function() {
+        const toStar = document.getElementById('newStar').value;
+        if (!toStar || toStar == fromStar) {
+            alert('Please select a different star rating');
+            return;
+        }
+        
+        fetch('/api/killers/move-to-star', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name: killer, from_star: fromStar, to_star: toStar, maps: []})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) location.reload();
+            else alert('Error: ' + data.error);
+        });
+    });
+}
+
+function editKillerMaps(killer, star) {
+    showEditModal(`Edit Maps for ${killer} (★${star})`, `
+        <div class="mb-3">
+            <label for="maps" class="form-label">Maps (one per line or comma-separated)</label>
+            <textarea class="form-control" id="maps" rows="4" placeholder="Map 1&#10;Map 2&#10;Map 3"></textarea>
+        </div>
+    `, function() {
+        const maps = document.getElementById('maps').value.split(/[,\n]/).map(m => m.trim()).filter(m => m);
+        
+        fetch(`/api/killers/star/${star}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'update_maps', name: killer, maps})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) location.reload();
+            else alert('Error: ' + data.error);
+        });
+    });
+}
+
+// ===== Worst of the Worst Management =====
+function addToWorst() {
+    showEditModal('Add to Worst of the Worst', `
+        <div class="mb-3">
+            <label for="killerName" class="form-label">Killer Name</label>
+            <input type="text" class="form-control" id="killerName" placeholder="e.g., Nurse">
+        </div>
+        <div class="mb-3">
+            <label for="killerMaps" class="form-label">Maps (one per line)</label>
+            <textarea class="form-control" id="killerMaps" rows="2" placeholder="Map Name"></textarea>
+        </div>
+    `, function() {
+        const name = document.getElementById('killerName').value.trim();
+        const maps = document.getElementById('killerMaps').value.split(/[,\n]/).map(m => m.trim()).filter(m => m);
+        
+        if (!name) {
+            alert('Please enter a killer name');
+            return;
+        }
+        
+        fetch('/api/killers/worst-of-the-worst', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'add', name, maps})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) location.reload();
+            else alert('Error: ' + data.error);
+        });
+    });
+}
+
+function removeFromWorst(killer) {
+    if (!confirm(`Remove ${killer} from Worst of the Worst?`)) return;
+    
+    fetch('/api/killers/worst-of-the-worst', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action: 'remove', name: killer})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) location.reload();
+        else alert('Error: ' + data.error);
+    });
+}
+
+function editWorstMaps(killer) {
+    showEditModal(`Edit Maps for ${killer}`, `
+        <div class="mb-3">
+            <label for="maps" class="form-label">Maps (one per line)</label>
+            <textarea class="form-control" id="maps" rows="4" placeholder="Map Name"></textarea>
+        </div>
+    `, function() {
+        const maps = document.getElementById('maps').value.split(/[,\n]/).map(m => m.trim()).filter(m => m);
+        
+        fetch('/api/killers/worst-of-the-worst', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'update_maps', name: killer, maps})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) location.reload();
+            else alert('Error: ' + data.error);
+        });
+    });
+}
+
+// ===== Tournament Management =====
+function addToTournament(tournamentType) {
+    const labels = {quarter_finals: 'Quarter Finals', semi_finals: 'Semi Finals', finals: 'Finals'};
+    showEditModal(`Add Killer to ${labels[tournamentType]}`, `
+        <div class="mb-3">
+            <label for="killerName" class="form-label">Killer Name</label>
+            <input type="text" class="form-control" id="killerName" placeholder="e.g., Nurse">
+        </div>
+    `, function() {
+        const name = document.getElementById('killerName').value.trim();
+        
+        if (!name) {
+            alert('Please enter a killer name');
+            return;
+        }
+        
+        fetch(`/api/killers/tournament/${tournamentType}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({action: 'add', name})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) location.reload();
+            else alert('Error: ' + data.error);
+        });
+    });
+}
+
+function removeFromTournament(killer, tournamentType) {
+    if (!confirm(`Remove ${killer}?`)) return;
+    
+    fetch(`/api/killers/tournament/${tournamentType}`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({action: 'remove', name: killer})
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) location.reload();
+        else alert('Error: ' + data.error);
+    });
+}
+
+function editTournamentMaps(killer) {
+    showEditModal(`Edit Tournament Maps for ${killer}`, `
+        <div class="mb-3">
+            <label for="maps" class="form-label">Maps (one per line or comma-separated)</label>
+            <textarea class="form-control" id="maps" rows="4" placeholder="Map 1&#10;Map 2"></textarea>
+        </div>
+    `, function() {
+        const maps = document.getElementById('maps').value.split(/[,\n]/).map(m => m.trim()).filter(m => m);
+        
+        fetch(`/api/killers/tournament-maps/${killer}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({maps})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) location.reload();
+            else alert('Error: ' + data.error);
+        });
+    });
+}
+
+// ===== Helper Functions =====
+function showEditModal(title, content, onSave) {
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('modalBody').innerHTML = content;
+    document.getElementById('saveBtn').onclick = function() {
+        onSave();
+        modal.hide();
+    };
+    modal.show();
+}
+
+function filterMaps() {
+    const filter = document.getElementById('mapFilterInput').value.toLowerCase();
+    document.querySelectorAll('.map-item').forEach(item => {
+        const killer = item.dataset.killer.toLowerCase();
+        item.style.display = killer.includes(filter) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

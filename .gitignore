@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.Python
+
+# Virtual envs
+.venv/
+venv/
+ENV/
+
+# Local secrets (DO NOT COMMIT)
+.env
+secrets/.env
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+

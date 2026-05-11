@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - DBD League Bot Manager{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-tachometer-alt me-2"></i>
+            DBD League Bot Manager
+        </h1>
+        <p class="lead">Manage your Discord bot's info commands, channels, and killer data.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-envelope fa-2x text-primary mb-3"></i>
+                <h5 class="card-title">Info Commands</h5>
+                <p class="card-text">Write markdown content for info slash commands.</p>
+                <a href="{{ url_for('info_commands') }}" class="btn btn-primary">Manage</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-hashtag fa-2x text-success mb-3"></i>
+                <h5 class="card-title">Channels</h5>
+                <p class="card-text">Configure Twitch channels for notifications.</p>
+                <a href="{{ url_for('channels') }}" class="btn btn-success">Manage</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-skull fa-2x text-danger mb-3"></i>
+                <h5 class="card-title">Killers</h5>
+                <p class="card-text">Edit killer lists, maps, and tournament configurations.</p>
+                <a href="{{ url_for('killers') }}" class="btn btn-danger">Manage</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-cog fa-2x text-warning mb-3"></i>
+                <h5 class="card-title">Settings</h5>
+                <p class="card-text">Bot configuration and advanced settings.</p>
+                <a href="#" class="btn btn-warning disabled">Coming Soon</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle me-2"></i>Quick Stats</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 class="text-primary">{{ killers_by_star|length if killers_by_star else 0 }}</h3>
+                            <p>Killer Star Ratings</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 class="text-success">{{ worst_of_the_worst|length if worst_of_the_worst else 0 }}</h3>
+                            <p>Worst of the Worst</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 class="text-danger">{{ finals|length if finals else 0 }}</h3>
+                            <p>Finals Killers</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h3 class="text-warning">{{ tournament_maps|length if tournament_maps else 0 }}</h3>
+                            <p>Tournament Maps</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
